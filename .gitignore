@@ -45,6 +45,11 @@ yarn-error.log*
 out/
 *.asar
 
+# Build downloads (DMG, EXE files)
+website/downloads/
+*.dmg
+*.exe
+
 # Recordings (optional - you may want to commit sample recordings)
 # recordings/
 
