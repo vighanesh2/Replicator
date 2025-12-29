@@ -346,7 +346,38 @@ ipcMain.handle('stop-recording', async () => {
       }
     }
     
-    // Give it time to save the recording (4 seconds total)
+    // Check if recording file exists and wait for it to appear
+    const recordingsDirPath = getRecordingsDirPath();
+    const recordingFile = path.join(recordingsDirPath, 'latest.json');
+    
+    // Wait up to 3 seconds for the file to appear (with synchronous save, should be fast)
+    const checkFile = async () => {
+      for (let i = 0; i < 30; i++) {
+        if (fs.existsSync(recordingFile)) {
+          try {
+            const content = fs.readFileSync(recordingFile, 'utf-8');
+            const events = JSON.parse(content);
+            if (Array.isArray(events) && events.length > 0) {
+              sendLog(`[RECORDER] Recording file found with ${events.length} events`);
+              return true;
+            }
+          } catch (e) {
+            // File exists but might be incomplete, keep waiting
+          }
+        }
+        await new Promise(resolve => setTimeout(resolve, 100)); // Wait 100ms
+      }
+      return false;
+    };
+    
+    // Don't block - just check in background
+    checkFile().then(found => {
+      if (!found) {
+        sendLog('[RECORDER] Recording file not found after waiting');
+      }
+    });
+    
+    // Give it more time to save the recording (up to 5 seconds total)
     setTimeout(() => {
       if (recorderProcess && !recorderProcess.killed) {
         sendLog('[RECORDER] Process still running, sending SIGTERM...');
@@ -368,40 +399,7 @@ ipcMain.handle('stop-recording', async () => {
           }
         }, 2000);
       }
-    }, 4000);
-    
-    return { success: true };
-    
-    // Fallback: use SIGTERM (safer than SIGINT for PyInstaller)
-    const signal = process.platform === 'win32' ? 'SIGTERM' : 'SIGTERM';
-    sendLog(`[RECORDER] Sending ${signal} signal to process (PID: ${recorderProcess.pid})`);
-    
-    const killed = recorderProcess.kill(signal);
-    
-    if (!killed) {
-      sendLog('[RECORDER] Process kill returned false, trying force kill');
-      try {
-        process.kill(recorderProcess.pid, 0); // Check if process exists
-        recorderProcess.kill('SIGKILL');
-        sendLog('[RECORDER] Force killed with SIGKILL');
-      } catch (e) {
-        sendLog('[RECORDER] Process already terminated');
-      }
-    } else {
-      sendLog('[RECORDER] Stop signal sent successfully');
-    }
-    
-    // Give it a moment, then check if still running
-    setTimeout(() => {
-      if (recorderProcess && !recorderProcess.killed) {
-        sendLog('[RECORDER] Process still running, force killing...');
-        try {
-          recorderProcess.kill('SIGKILL');
-        } catch (e) {
-          // Ignore errors
-        }
-      }
-    }, 1000);
+    }, 5000);
     
     return { success: true };
   } catch (error) {

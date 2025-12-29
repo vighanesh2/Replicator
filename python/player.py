@@ -34,8 +34,8 @@ def signal_handler(signum, frame):
 # When bundled with PyInstaller, __file__ points to a temp directory, so we must use env var
 def get_recordings_dir():
     """Get recordings directory - prefer env var, fallback for development only."""
-recordings_dir = os.environ.get('REPLICATOR_RECORDINGS_DIR')
-if recordings_dir:
+    recordings_dir = os.environ.get('REPLICATOR_RECORDINGS_DIR')
+    if recordings_dir:
         return Path(recordings_dir)
     
     # Fallback for development mode only (not when bundled)

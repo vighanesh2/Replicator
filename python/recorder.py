@@ -112,6 +112,7 @@ def on_key_release(key):
 
 def stdin_reader():
     """Read stdin in a separate thread for 'stop' command."""
+    global shutdown_requested, recording
     try:
         while recording:
             line = sys.stdin.readline()
@@ -119,8 +120,12 @@ def stdin_reader():
                 line = line.strip().lower()
                 if line == "stop":
                     print("Stop command received via stdin - stopping recording...")
-                    global shutdown_requested
                     shutdown_requested = True
+                    recording = False
+                    # Save immediately when stop is received via stdin
+                    if len(events) > 0:
+                        print("Saving recording before stopping...")
+                        save_recording()
                     break
     except Exception:
         # If stdin reading fails, just exit the thread
@@ -155,8 +160,17 @@ def save_recording():
         temp_file = output_file.with_suffix('.json.tmp')
         with open(temp_file, 'w') as f:
             json.dump(events_copy, f, indent=2)
-        # Atomic rename
+            # Force flush to ensure data is written to disk
+            f.flush()
+            os.fsync(f.fileno())
+        # Atomic rename - this is atomic on most filesystems
         temp_file.replace(output_file)
+        # Sync the final file to ensure it's visible
+        try:
+            with open(output_file, 'r+b') as f:
+                os.fsync(f.fileno())
+        except Exception:
+            pass  # Ignore if fsync fails
     except Exception as e:
         print(f"Error saving recording: {e}", file=sys.stderr)
 
@@ -165,10 +179,13 @@ def signal_handler(signum, frame):
     global shutdown_requested, recording
     shutdown_requested = True
     recording = False
-    # Force save immediately on signal
+    # Force save immediately on signal (synchronously)
+    print(f"Signal {signum} received - saving recording...")
     save_recording()
     if output_file.exists():
         print(f"Recording saved to {output_file} (forced by signal)")
+    else:
+        print(f"Warning: Recording file not found after save attempt", file=sys.stderr)
 
 def stop_recording():
     """Stop recording and save to file."""
@@ -252,7 +269,10 @@ def start_recording():
                 print("Stop flag detected - stopping recording...")
                 shutdown_requested = True
                 recording = False
-                # The periodic saver thread will handle the final save
+                # Save immediately and synchronously before breaking
+                if len(events) > 0:
+                    print("Saving recording before stopping...")
+                    save_recording()
                 break
             time.sleep(0.1)
     except KeyboardInterrupt:
@@ -263,9 +283,9 @@ def start_recording():
     if shutdown_requested:
         recording = False
     
-    # Wait for periodic saver thread to finish (with timeout)
+    # Wait for periodic saver thread to finish (with longer timeout)
     try:
-        saver_thread.join(timeout=2.0)
+        saver_thread.join(timeout=5.0)
     except Exception:
         pass
     
@@ -280,16 +300,17 @@ def start_recording():
     except Exception:
         pass  # Ignore errors during shutdown
     
-    # Final message
+    # Final save attempt if file doesn't exist yet
     if len(events) > 0:
+        if not output_file.exists():
+            print("Final save attempt...")
+            save_recording()
         print(f"Recording stopped. Captured {len(events)} events.")
         if output_file.exists():
             print(f"Events saved to {output_file}")
         else:
-            # Last chance save if file doesn't exist
-            save_recording()
-            if output_file.exists():
-                print(f"Events saved to {output_file}")
+            print(f"Error: Recording file was not saved to {output_file}", file=sys.stderr)
+            sys.exit(1)
     else:
         print("No events recorded.")
         sys.exit(0)
