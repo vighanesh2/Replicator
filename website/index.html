@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Replicator - Download</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 3rem;
+      max-width: 800px;
+      width: 100%;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #667eea;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      color: #666;
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .description {
+      color: #4a5568;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .downloads {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .download-card {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .download-card:hover {
+      border-color: #667eea;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+    }
+
+    .download-card h2 {
+      color: #4a5568;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .download-btn {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .download-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    .version {
+      color: #718096;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .requirements {
+      background: #edf2f7;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .requirements h3 {
+      color: #4a5568;
+      margin-bottom: 1rem;
+    }
+
+    .requirements ul {
+      color: #2d3748;
+      line-height: 1.8;
+      padding-left: 1.5rem;
+    }
+
+    .features {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .features h3 {
+      color: #4a5568;
+      margin-bottom: 1rem;
+    }
+
+    .features ul {
+      color: #2d3748;
+      line-height: 1.8;
+      padding-left: 1.5rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e2e8f0;
+      color: #718096;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Replicator</h1>
+      <p class="tagline">Record and Replay OS-Level Input</p>
+    </header>
+
+    <p class="description">
+      A powerful desktop application for recording and replaying mouse and keyboard input events. 
+      Perfect for automation, testing, and repetitive tasks.
+    </p>
+
+    <div class="downloads">
+      <div class="download-card">
+        <h2>🍎 macOS</h2>
+        <a href="downloads/Replicator-1.0.0.dmg" class="download-btn" download>
+          Download for macOS
+        </a>
+        <p class="version">Version 1.0.0</p>
+        <p style="color: #718096; font-size: 0.85rem; margin-top: 0.5rem;">
+          Intel & Apple Silicon
+        </p>
+      </div>
+
+      <div class="download-card">
+        <h2>🪟 Windows</h2>
+        <a href="downloads/Replicator Setup 1.0.0.exe" class="download-btn" download>
+          Download for Windows
+        </a>
+        <p class="version">Version 1.0.0</p>
+        <p style="color: #718096; font-size: 0.85rem; margin-top: 0.5rem;">
+          Windows 10/11 (64-bit)
+        </p>
+      </div>
+    </div>
+
+    <div class="requirements">
+      <h3>📋 System Requirements</h3>
+      <ul>
+        <li><strong>macOS:</strong> macOS 10.13 or later</li>
+        <li><strong>Windows:</strong> Windows 10 or later (64-bit)</li>
+        <li><strong>No Python required!</strong> Everything is bundled.</li>
+        <li>Administrator/root permissions may be required for input recording</li>
+      </ul>
+      <div style="margin-top: 1rem; padding: 1rem; background: #d4edda; border-radius: 6px; border-left: 4px solid #28a745;">
+        <strong>✅ Ready to Use:</strong>
+        <p style="margin-top: 0.5rem; margin-bottom: 0;">Replicator includes everything you need. Just download, install, and start using it!</p>
+      </div>
+    </div>
+
+    <div class="features">
+      <h3>✨ Features</h3>
+      <ul>
+        <li>Record mouse movements, clicks, and keyboard input</li>
+        <li>Replay recordings at adjustable speeds</li>
+        <li>Loop playback with configurable iterations</li>
+        <li>Real-time logging and status monitoring</li>
+        <li>Cross-platform support (macOS & Windows)</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <p>© 2024 Replicator | MIT License</p>
+    </div>
+  </div>
+</body>
+</html>
+
